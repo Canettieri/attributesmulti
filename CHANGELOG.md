@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [9.6.0] - 2026-12-08
+
+### Added
+
+- Added a warrior icon to the WoW AddOns list on all supported clients.
+- Added **Show XP to Next Level** to the XP bar menu in all six supported languages. It displays the current level, XP remaining, and progress as a percentage, for example [35] 5,000 [90%].
+
+### Fixed
+
+- The two compact XP formats now deselect each other and update their checkmarks while the menu stays open.
+- The Forever specialization bar and tooltip now show zero instead of a question mark when the client omits the point count for a talent tree.
+
+### Changed
+
+- The **Hide Rest XP** setting now applies independently to all three XP bar formats.
+- Defense and Weapon Skills now display the base value against its cap, with modifiers shown separately, for example 175/175 (+20).
+- Updated the Retail interface to 120107 for WoW 12.1.7.
+
 ## [9.5.0] - 2026-11-23
 
 ### Fixed

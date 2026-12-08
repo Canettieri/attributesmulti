@@ -61,9 +61,9 @@ local function GetProfile(group)
             profile.trees[#profile.trees + 1] = (display.displayName or "?") .. ": " .. spent
             if spent > highest then highest, profile.icon = spent, display.icon or UNKNOWN_ICON end
         else
-            -- Preserve tree order without inventing a zero when data is not ready.
-            profile.points[#profile.points + 1] = "?"
-            profile.trees[#profile.trees + 1] = (display.displayName or "?") .. ": ?"
+            -- Use zero when the game does not report a point count.
+            profile.points[#profile.points + 1] = "0"
+            profile.trees[#profile.trees + 1] = (display.displayName or "?") .. ": 0"
         end
     end
     return profile

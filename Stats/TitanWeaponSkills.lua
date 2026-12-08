@@ -57,8 +57,18 @@ local function Selected()
 end
 local function SkillText(row)
 	if not row then return "—" end
-	return A.Format(row.value) .. "/" .. A.Format(row.maximum)
+	return A.Format(row.rank) .. "/" .. A.Format(row.maximum) .. A.SkillModifier(row.modifier)
 end
+local function SkillRow(id, skill)
+	local name = A.Text(skill.name)
+	if not name then return end
+	local rank, maximum = A.Number(skill.rank), A.Number(skill.maxRank)
+	local modifier, temp = A.Number(skill.modifier), A.Number(skill.tempPoints)
+	local bonus = modifier ~= nil and temp ~= nil and modifier + temp or nil
+	local value = rank ~= nil and bonus ~= nil and rank + bonus or nil
+	return { id = id, name = name, rank = rank, maximum = maximum, modifier = bonus, value = value }
+end
+
 local function ReadSkills()
 	local result, legacyNames = {}, {}
 	if not modern then
@@ -70,14 +80,10 @@ local function ReadSkills()
 			if header then
 				inWeapons = weaponHeader ~= nil and name == weaponHeader
 				if inWeapons then foundHeader = true end
-	elseif name then
-				legacyNames[name] = { name = name, rank = rank, tempPoints = temp, modifier = modifier, maxRank = maximum }
-				if inWeapons then
-					rank, temp, modifier, maximum = A.Number(rank), A.Number(temp), A.Number(modifier), A.Number(maximum)
-					local value
-					if rank ~= nil and temp ~= nil and modifier ~= nil then value = rank + temp + modifier end
-					result[#result + 1] = { id = name, name = name, value = value, maximum = maximum }
-				end
+			elseif name then
+				local skill = { name = name, rank = rank, tempPoints = temp, modifier = modifier, maxRank = maximum }
+				legacyNames[name] = skill
+				if inWeapons then result[#result + 1] = SkillRow(name, skill) end
 			end
 		end
 		if foundHeader then return result end
@@ -89,13 +95,7 @@ local function ReadSkills()
 			local name = ProficiencyName(weapon[2])
 			if name then skill = legacyNames[name] end
 		end
-		if skill then
-			local name, rank, maximum = A.Text(skill.name), A.Number(skill.rank), A.Number(skill.maxRank)
-			local modifier, temp = A.Number(skill.modifier), A.Number(skill.tempPoints)
-			local value
-			if rank ~= nil and modifier ~= nil and temp ~= nil then value = rank + modifier + temp end
-			if name then result[#result + 1] = { id = weapon[1], name = name, value = value, maximum = maximum } end
-		end
+		if skill then result[#result + 1] = SkillRow(weapon[1], skill) end
 	end
 	return result
 end
@@ -122,7 +122,7 @@ local function Refresh()
 	local lines = {}
 	for _, row in ipairs(rows) do
 		if starts[row.id] == nil and row.value ~= nil then starts[row.id] = row.value end
-		lines[#lines + 1] = row.name .. ":" .. SkillText(row)
+		lines[#lines + 1] = row.name .. ":" .. SkillText(row) .. ":" .. A.Format(row.value)
 	end
 	-- Reuse the menu table retained by Elib; include only learned weapon skills.
 	for index = #menus, 4, -1 do menus[index] = nil end
@@ -149,7 +149,9 @@ A.Register(ADDON_NAME, ID, L.weaponSkills, defaultIcon, Refresh,
 	function()
 		local row = Selected()
 		local text = "—"
-		if row then text = A.Format(row.value) .. "|r/|cFFFF2e2e" .. A.Format(row.maximum) end
+		if row then
+			text = A.Format(row.rank) .. "|r/|cFFFF2e2e" .. A.Format(row.maximum) .. "|r" .. A.SkillModifier(row.modifier)
+		end
 		local balance = ""
 		if TitanGetVar(ID, "ShowBarBalance") and row and row.value ~= nil and starts[row.id] ~= nil then
 			local delta = row.value - starts[row.id]

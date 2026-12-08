@@ -149,6 +149,7 @@ L["versatDamHeal"] = "Dano e Cura feitos"
 L["versatRec"] = "Dano recebido"
 -- XP
 L["xp"] = "Experiência |cFFFFFFFF(|cFFf9251aXP|r|cFFFFFFFF)|r"
+L["showRemainingXP"] = "Mostrar XP para Subir de Nível"
 L["simpleText"] = "Mostrar Texto Simplificado"
 L["actualXP"] = "XP Atual:|cFFFFFFFF "
 L["needXP"] = "XP Necessário:|cFFFFFFFF "

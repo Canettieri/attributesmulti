@@ -50,7 +50,7 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	assert(configs[R].hideLabelOption and not configs[R].hideIconOption)
 	assert(not configs[D].hideLabelOption and configs[D].hideIconOption)
 	assert(not configs[W].hideLabelOption and configs[W].hideIconOption)
-	assert(Text(R):find("27", 1, true) and Text(D):find("300", 1, true) and Text(W):find("287/300", 1, true))
+	assert(Text(R):find("27", 1, true) and Text(D) == "295/300 (+5)" and Text(W):find("280/300 (+7)", 1, true))
 	local _, iconCount = Text(R):gsub("|TInterface", "")
 	assert(iconCount == 5 and not Text(R):find("Fire:", 1, true))
 	for _, top in ipairs({ 0, 29, 87, 116, 58 }) do
@@ -61,7 +61,12 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	assert(configs[W].getTooltipText():find(L.LegacyAttributes.Hint() .. "Swords:", 1, true) == 1)
 	for _, school in ipairs({ "Fire", "Nature", "Frost", "Shadow", "Arcane" }) do assert(configs[R].getTooltipText():find(school .. ":", 1, true)) end
 	assert(not Text(R):find("Holy", 1, true) and #configs[R].menus == 1)
-	assert(Text(D):find("300/300", 1, true))
+	assert(Text(D):find("295/300 (+5)", 1, true))
+	level, defense, bonus = 35, 175, 20; Refresh(D)
+	assert(Text(D) == "175/175 (+20)")
+	assert(select(2, configs[D].getButtonText()):find("(+|cFF69FF6920", 1, true))
+	level, defense, bonus = 60, 295, 5; Refresh(D)
+	assert(configs[W].getTooltipText():find("280/300 |cFFFFFFFF(+|cFF69FF697", 1, true))
 	assert(select(2, configs[D].getButtonText()):find("|r/|cFFFF2e2e300|r", 1, true))
 	assert(select(2, configs[W].getButtonText()):find("|r/|cFFFF2e2e300|r", 1, true))
 	assert(configs[D].getTooltipText():find(L.defense .. ":\t|cFFFFFFFF300|r", 1, true))
@@ -69,9 +74,9 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	assert(configs[D].getTooltipText():find(L.defenseMaximum .. ":\t|cFFFFFFFF300|r", 1, true))
 	assert(configs[D].getTooltipText():find(L.attributeBonus .. ":", 1, true))
 	bonus = 0; Refresh(D)
-	assert(not configs[D].getTooltipText():find(L.attributeBonus .. ":", 1, true))
+	assert(Text(D) == "295/300" and not configs[D].getTooltipText():find(L.attributeBonus .. ":", 1, true))
 	bonus = 5; Refresh(D)
-	level = 61; Refresh(D); assert(Text(D):find("300/305", 1, true))
+	level = 61; Refresh(D); assert(Text(D):find("295/305 (+5)", 1, true))
 	level = 60; Refresh(D)
 	local before = updates
 	for _, id in ipairs({R,D,W}) do Refresh(id) end
@@ -101,10 +106,10 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	assert(configs[W].icon == "Interface\\Icons\\ability_meleedamage")
 	equippedItem = 1; configs[W].eventsTable.PLAYER_EQUIPMENT_CHANGED()
 	configs[W].menus[4].func()
-	assert(vars[W].Skill == 0 and Text(W):find("287/300", 1, true) and configs[W].icon == 1001)
+	assert(vars[W].Skill == 0 and Text(W):find("280/300 (+7)", 1, true) and configs[W].icon == 1001)
 	configs[W].menus[6].func()
 	bonus = -5; Refresh(D)
-	assert(Text(D):find("290", 1, true) and configs[D].getTooltipText():find("|cFFFF2e2e-10", 1, true))
+	assert(Text(D) == "295/300 (-5)" and configs[D].getTooltipText():find("|cFFFF2e2e-10", 1, true))
 	assert(configs[D].prepareMenu == L.PrepareAttributesMenu and not vars[D].ShowBarBalance)
 	assert(not Text(D):find("[-10]", 1, true))
 	vars[D].ShowBarBalance = true
@@ -120,12 +125,12 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	assert(Text(D):find("—", 1, true))
 	configs[D].eventsTable.PLAYER_REGEN_DISABLED()
 	hidden = false; Refresh(D)
-	assert(Text(D):find("290/300", 1, true))
+	assert(Text(D):find("295/300 (-5)", 1, true))
 	configs[D].eventsTable.PLAYER_REGEN_ENABLED()
 	hidden = true
 	TitanSetVar(W, "Skill", 43); assert(Text(W):find("—/300", 1, true))
 	hidden, bonus, rank = false, 5, 285
-	Refresh(W); assert(Text(W):find("292/300", 1, true))
+	Refresh(W); assert(Text(W):find("285/300 (+7)", 1, true))
 	assert(configs[W].getTooltipText():find("|cFF69FF695", 1, true))
 	local balanceOption = configs[W].menus[2]
 	assert(configs[W].menus[1].type == "rightSideToggle")
@@ -148,7 +153,7 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	end
 	issecretvalue = nil
 	Load("Stats/TitanWeaponSkills.lua", L); Refresh(W)
-	assert(Text(W):find("257/300", 1, true) and #configs[W].menus == 5)
+	assert(Text(W):find("250/300 (+7)", 1, true) and #configs[W].menus == 5)
 	assert(not configs[W].getTooltipText():find("Alchemy", 1, true))
 	SKILL_HEADER_WEAPON_SKILLS = "Weapons"
 	GetSpellInfo = function() return "Different proficiency name" end
@@ -162,7 +167,7 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	Load("Stats/TitanWeaponSkills.lua", L); Refresh(W)
 	assert(Text(W):find("—", 1, true))
 	configs[W].menus[5].func()
-	assert(Text(W):find("257/300", 1, true) and #configs[W].menus == 5)
+	assert(Text(W):find("250/300 (+7)", 1, true) and #configs[W].menus == 5)
 	assert(not configs[W].getTooltipText():find("Alchemy", 1, true))
 	SKILL_HEADER_WEAPON_SKILLS = nil
 	issecretvalue = function(value) return rawequal(value, secret) end

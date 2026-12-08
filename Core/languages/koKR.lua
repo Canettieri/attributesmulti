@@ -69,5 +69,6 @@ L["foreverSpecChoose"] = "특성 구성 전환"
 L["foreverLinkedEquipment"] = "이 구성에 연결된 장비 세트"
 L["foreverBindEquipment"] = "이 구성에 장비 연결"
 L["foreverTalentPoints"] = "특성 포인트 분배 표시"
+L["showRemainingXP"] = "다음 레벨까지 남은 경험치 표시"
 L["foreverSpecLocked"] = "특성 구성이 잠겨 있습니다"
 end

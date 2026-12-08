@@ -150,6 +150,7 @@ L["spirit"] = "Spirit"
  L["versatRec"] = "Damage received"
  -- XP (default)
  L["xp"] = "Experience |cFFFFFFFF(|cFFf9251aXP|r|cFFFFFFFF)|r"
+ L["showRemainingXP"] = "Show XP to Next Level"
  L["simpleText"] = "Show Simple Text"
  L["actualXP"] = "Current XP:|cFFFFFFFF "
  L["needXP"] = "XP Needed:|cFFFFFFFF "

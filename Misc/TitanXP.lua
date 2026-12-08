@@ -15,7 +15,7 @@ local MXP
 local PERC
 local LVL
 local EXXP
-local CHARCOLOR = "|c" .. RAID_CLASS_COLORS[select(2, UnitClass("player"))].colorStr.."|r"
+local CHARCOLOR = "|c" .. RAID_CLASS_COLORS[select(2, UnitClass("player"))].colorStr
 local charname = "|c" .. RAID_CLASS_COLORS[select(2, UnitClass("player"))].colorStr .. UnitName("player").."|r"
 local EXPLVL -- Nível máximo por expansão
 local ICON
@@ -78,25 +78,24 @@ local eventsTable = {
 }
 -----------------------------------------------
 local function GetButtonText(self, id)
-
 	if LVL < EXPLVL and MXP > 0 then
 		local toUp = MXP - AXP
-		local restperc = (EXXP / ((MXP / 100) * 1.5))
-
-		local XPrest = "   |TInterface\\Icons\\spell_nature_sleep:0|t |cFFFFFFFF[|r|cffe6cc80" .. (string.format("%.1f", restperc)) .. "%|r|cFFFFFFFF] " .. (formatNumber(EXXP, '.'))
-		if TitanGetVar(id, "HideRest") or EXXP == 0 then
-			XPrest = ""
+		local text
+		if TitanGetVar(id, "RemainingXPText") then
+			text = string.format("|cFFFFFFFF[|r%s%d|cFFFFFFFF]|r |cFFFF2e2e%s|r |cFFFFFFFF[|cFF69FF69%d%%|cFFFFFFFF]|r",
+				CHARCOLOR, LVL, formatNumber(toUp, '.'), math.floor(PERC))
+		elseif TitanGetVar(id, "SimpleText") then
+			text = "|cFF69FF69 " .. (formatNumber(AXP, '.')) .. "|r|||cFFFFFFFF" .. (formatNumber(MXP, '.')) .. " |cFFFFFFFF[|cFF69FF69" .. (string.format("%.1f", PERC)) .. "%|r|cFFFFFFFF] "
+		else
+			text = "|cFFFFFFFF[|r" .. CHARCOLOR .. LVL .. "|cFFFFFFFF]|r|cFF69FF69 " .. (formatNumber(AXP, '.')) .. "|r|||cFFFFFFFF" .. (formatNumber(MXP, '.')) .. " |cFFFF2e2e(" .. (formatNumber(toUp, '.')) .. ")|r |cFFFFFFFF[|cFF69FF69" .. (string.format("%.1f", PERC)) .. "%|r|cFFFFFFFF]"
 		end
 
-		local XPtext = "|cFFFFFFFF[|r" .. CHARCOLOR .. LVL .. "|cFFFFFFFF]|r|cFF69FF69 " .. (formatNumber(AXP, '.')) .. "|r|||cFFFFFFFF" .. (formatNumber(MXP, '.')) .. " |cFFFF2e2e(" .. (formatNumber(toUp, '.')) .. ")|r |cFFFFFFFF[|cFF69FF69" .. (string.format("%.1f", PERC)) .. "%|r|cFFFFFFFF]"
-
-		local Btext = XPtext .. XPrest
-		if TitanGetVar(id, "SimpleText") then
-			Btext = "|cFF69FF69 " .. (formatNumber(AXP, '.')) .. "|r|||cFFFFFFFF" .. (formatNumber(MXP, '.')) .. " |cFFFFFFFF[|cFF69FF69" .. (string.format("%.1f", PERC)) .. "%|r|cFFFFFFFF] "
+		if EXXP > 0 and not TitanGetVar(id, "HideRest") then
+			local restperc = (EXXP / ((MXP / 100) * 1.5))
+			text = text .. "   |TInterface\\Icons\\spell_nature_sleep:0|t |cFFFFFFFF[|r|cffe6cc80" .. (string.format("%.1f", restperc)) .. "%|r|cFFFFFFFF] " .. (formatNumber(EXXP, '.'))
 		end
 
-		return L["xp"] .. ": ", Btext
-
+		return L["xp"] .. ": ", text
 	else
 		return L["xp"] .. ": ", "|cFFFFFFFF[|r" .. CHARCOLOR .. LVL .. "|cFFFFFFFF]|cFF69FF69 " .. L["maxlvl"]
 	end
@@ -128,18 +127,56 @@ local function GetTooltipText(self, id)
 	end
 end
 -----------------------------------------------
+local function ToggleTextFormat(button, id, other)
+	local selected = button.value
+	local enabled = not TitanGetVar(id, selected)
+	if enabled then
+		TitanSetVar(id, other, false)
+	end
+	TitanSetVar(id, selected, enabled)
+
+	for _, item in ipairs({ button:GetParent():GetChildren() }) do
+		if item:IsShown() and (item.value == selected or item.value == other) then
+			local checked = TitanGetVar(id, item.value) and true or false
+			local name = item:GetName()
+			item.checked = checked
+			_G[name .. "Check"]:SetShown(checked)
+			_G[name .. "UnCheck"]:SetShown(not checked)
+			if checked then
+				item:LockHighlight()
+			else
+				item:UnlockHighlight()
+			end
+		end
+	end
+
+	TitanPanelButton_UpdateButton(id)
+end
+
 function PrepareMenu(eddm, self, id)
+	if TitanGetVar(id, "RemainingXPText") and TitanGetVar(id, "SimpleText") then
+		TitanSetVar(id, "SimpleText", false)
+	end
 	eddm.UIDropDownMenu_AddButton(L.CreateMenuTitle(TitanPlugins[id].menuText))
 	eddm.UIDropDownMenu_AddButton(L.CreateMenuTitle(L["buttonText"]))
 
 	local info = {};
 	info.text = L["simpleText"];
-	info.func = function() TitanToggleVar(id, "SimpleText"); TitanPanelButton_UpdateButton(id); end
+	info.value = "SimpleText";
+	info.func = function(button) ToggleTextFormat(button, id, "RemainingXPText") end;
+	info.keepShownOnClick = true;
 	info.checked = TitanGetVar(id, "SimpleText");
-	info.keepShownOnClick = true
 	eddm.UIDropDownMenu_AddButton(info);
 
-	local info = {};
+	info = {};
+	info.text = L["showRemainingXP"];
+	info.value = "RemainingXPText";
+	info.func = function(button) ToggleTextFormat(button, id, "SimpleText") end;
+	info.keepShownOnClick = true;
+	info.checked = TitanGetVar(id, "RemainingXPText");
+	eddm.UIDropDownMenu_AddButton(info);
+
+	info = {};
 	info.text = L["hiderest"];
 	info.func = function() TitanToggleVar(id, "HideRest"); TitanPanelButton_UpdateButton(id); end
 	info.checked = TitanGetVar(id, "HideRest");
@@ -184,6 +221,7 @@ L.Elib({
 		ShowIcon = 1,
 		DisplayOnRightSide = false,
 		SimpleText = false,
+		RemainingXPText = false,
 		HideRest = false,
 		ShowLabelText = false,
 	},

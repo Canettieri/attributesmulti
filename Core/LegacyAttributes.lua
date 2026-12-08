@@ -18,6 +18,13 @@ function A.Format(value)
 	return value ~= nil and string.format("%.0f", value) or "—"
 end
 
+function A.SkillModifier(modifier)
+	if modifier == nil or modifier == 0 then return "" end
+	local color = modifier > 0 and "|cFF69FF69" or "|cFFFF2e2e"
+	local sign = modifier > 0 and "+" or ""
+	return " |cFFFFFFFF(" .. sign .. color .. A.Format(modifier) .. "|r|cFFFFFFFF)|r"
+end
+
 function A.Balance(value, start)
 	if value == nil or start == nil then return "—" end
 	local delta = value - start

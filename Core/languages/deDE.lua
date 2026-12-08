@@ -58,6 +58,7 @@ L["spellpower"] = "Zaubermacht"
 L["versatility"] = "Vielseitigkeit"
 -- XP
 L["xp"] = "Erfahrung |cFFFFFFFF(|cFFf9251aEP|r|cFFFFFFFF)|r"
+L["showRemainingXP"] = "EP bis zur nächsten Stufe anzeigen"
 L["simpleText"] = "Einfachen Text zeigen"
 L["needXP"] = "Benötigte EP:|cFFFFFFFF "
 L["restxp"] = "Verbleibende EP:|cFFFFFFFF "

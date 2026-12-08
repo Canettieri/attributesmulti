@@ -91,6 +91,7 @@ L["rangedpower"] = "Poder de Daño a Distancia"
  L["versatility"] = "Versatilidad"
  -- XP
  L["xp"] = "Experiencia |cFFFFFFFF(|cFFf9251aXP|r|cFFFFFFFF)|r"
+ L["showRemainingXP"] = "Mostrar XP para Subir de Nivel"
  L["simpleText"] = "Mostrar Texto Simplificado"
  L["actualXP"] = "XP Actual:|cFFFFFFFF "
  L["needXP"] = "XP Necesario:|cFFFFFFFF "

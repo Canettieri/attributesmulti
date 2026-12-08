@@ -69,5 +69,6 @@ L["foreverSpecChoose"] = "Сменить профиль талантов"
 L["foreverLinkedEquipment"] = "Комплект, связанный с этим профилем"
 L["foreverBindEquipment"] = "Привязать экипировку к этому профилю"
 L["foreverTalentPoints"] = "Показывать распределение очков талантов"
+L["showRemainingXP"] = "Показывать опыт до следующего уровня"
 L["foreverSpecLocked"] = "Профиль талантов заблокирован"
 end

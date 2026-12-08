@@ -36,7 +36,7 @@ A.Register(ADDON_NAME, ID, L.defense, "Interface\\Icons\\ability_defend", Refres
 				balance = " " .. color .. "[" .. A.Format(delta) .. "]|r"
 			end
 		end
-		return L.defense .. ": ", "|cFFFFFFFF" .. A.Format(total) .. "|r/|cFFFF2e2e" .. A.Format(maximum) .. "|r" .. balance
+		return L.defense .. ": ", "|cFFFFFFFF" .. A.Format(base) .. "|r/|cFFFF2e2e" .. A.Format(maximum) .. "|r" .. A.SkillModifier(bonus) .. balance
 	end,
 	function()
 		local lines = {

@@ -1,5 +1,6 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: Titan Panel [|cff336699Attributes|r] Multi! |cff00aa00@project-version@|r
+## IconTexture: Interface\Icons\Ability_Warrior_InnerRage
 ## Notes: Track your attributes values! Right-click on Titan Panel, go to "Combat" tab and enjoy.
 ## Notes-ptBR: Rastreie o valor de seus atributos! Clique com o botão direito no Painel Titan, vá na aba "Combate" e aproveite.
 ## Author: Canettieri
