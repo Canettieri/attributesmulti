@@ -7,6 +7,13 @@
 
 local _, L = ...;
 if GetLocale() == "ruRU" then
+L.spellSchool = "Школы магии на панели"
+L.spellHoly = "Свет"
+L.spellFire = "Огонь"
+L.spellNature = "Природа"
+L.spellFrost = "Лед"
+L.spellShadow = "Тьма"
+L.spellArcane = "Тайная магия"
 L.manaRegenCasting = "Во время произнесения заклинаний"
 L.manaRegenUnit = "маны/с"
 L.resistances = "Сопротивление магии"

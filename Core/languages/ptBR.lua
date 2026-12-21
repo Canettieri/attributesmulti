@@ -4,6 +4,13 @@
 
 local _, L = ...;
 if GetLocale() == "ptBR" then
+L.spellSchool = "Escolas na Barra"
+L.spellHoly = "Sagrado"
+L.spellFire = "Fogo"
+L.spellNature = "Natureza"
+L.spellFrost = "Gélido"
+L.spellShadow = "Sombra"
+L.spellArcane = "Arcano"
 L.manaRegenCasting = "Durante conjuração"
 L.manaRegenUnit = "M/s"
 L.resistances = "Resistências Mágicas"

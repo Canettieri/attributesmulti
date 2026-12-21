@@ -5,6 +5,13 @@
 --]]
 
 local _, L = ...;
+L.spellSchool = "Schools on Bar"
+L.spellHoly = "Holy"
+L.spellFire = "Fire"
+L.spellNature = "Nature"
+L.spellFrost = "Frost"
+L.spellShadow = "Shadow"
+L.spellArcane = "Arcane"
 L.manaRegenCasting = "While casting"
 L.manaRegenUnit = "M/s"
 L.resistances = "Magic Resistances"

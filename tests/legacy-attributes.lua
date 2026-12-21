@@ -2,6 +2,7 @@
 local configs, vars, updates, locale = {}, {}, 0, "enUS"
 local resistance, defense, bonus, rank = 25, 295, 5, 280
 local hidden = false
+local schoolChanges, unreadableSchool = {}, nil
 local maceAvailable = true
 local level = 60
 UnitLevel = function() return level end
@@ -20,6 +21,10 @@ TitanSetVar = function(id, key, value) vars[id][key] = value end
 TitanPanelButton_UpdateButton = function() updates = updates + 1 end
 local function Load(path, L) assert(loadfile(path))("TitanAttributesMulti", L) end
 local function Register(config) configs[config.id] = config; vars[config.id] = config.savedVariables end
+local function Noop() end
+local menuLabels = setmetatable({}, { __index = function(_, key) return key end })
+LibStub = function() return { Register = Register, GetLocale = function() return menuLabels end } end
+CLOSE = "Close"
 local function Text(id) return (select(2, configs[id].getButtonText()):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 local function Refresh(id) configs[id].onUpdate() end
 local equippedItem = 1
@@ -27,7 +32,11 @@ GetInventoryItemTexture = function(unit, slot) assert(unit == "player" and slot 
 GetInventoryItemID = function(_, slot) assert(slot == 16); return equippedItem end
 GetItemInfoInstant = function(id) return nil, nil, nil, nil, 1000 + id, 2, id == 1 and 7 or id >= 3 and 4 or 0 end
 TitanUtils_GetPlugin = function(id) return configs[id] end
-UnitResistance = function(_, school) assert(school >= 2 and school <= 6); return 0, 0, hidden and secret or resistance + school, 0 end
+UnitResistance = function(_, school)
+	assert(school >= 2 and school <= 6)
+	local current = resistance + school + (schoolChanges[school] or 0)
+	return 0, 0, (hidden or school == unreadableSchool) and secret or current, 0
+end
 UnitDefenseSkill = function() return hidden and secret or defense, bonus end
 local function Skill(id)
 	if id == 43 then return { name = "Swords", rank = hidden and secret or rank, maxRank = 300, modifier = 5, tempPoints = 2 } end
@@ -39,7 +48,11 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	locale = language
 	configs, vars = {}, {}
 	equippedItem = 1
-	local L = { Elib = Register, IsForever = true, PrepareAttributesMenu = function() end }
+	schoolChanges, unreadableSchool = {}, nil
+	local L = { IsForever = true }
+	Load("Core/AttributesCore.lua", L)
+	L.Elib = Register
+	TitanPlugins = configs
 	Load("Core/languages/enUS-default.lua", L)
 	if locale ~= "enUS" then Load("Core/languages/" .. locale .. ".lua", L) end
 	Load("Core/LegacyAttributes.lua", L)
@@ -56,11 +69,71 @@ for _, language in ipairs({ "enUS", "ptBR", "deDE", "esES", "koKR", "ruRU" }) do
 	for _, top in ipairs({ 0, 29, 87, 116, 58 }) do
 		assert(Text(R):find(":32:256:0:32:" .. top .. ":" .. (top + 29) .. "|t", 1, true))
 	end
-	assert(configs[R].getTooltipText():find(L.LegacyAttributes.Hint() .. "Fire:", 1, true) == 1)
-	assert(not configs[R].getTooltipText():find(L.session, 1, true))
+	assert(configs[R].getTooltipText():find(L.LegacyAttributes.Hint() .. L.spellFire .. ":", 1, true) == 1)
+	assert(configs[R].getTooltipText():find(L.session, 1, true))
 	assert(configs[W].getTooltipText():find(L.LegacyAttributes.Hint() .. "Swords:", 1, true) == 1)
-	for _, school in ipairs({ "Fire", "Nature", "Frost", "Shadow", "Arcane" }) do assert(configs[R].getTooltipText():find(school .. ":", 1, true)) end
-	assert(not Text(R):find("Holy", 1, true) and #configs[R].menus == 1)
+	for _, school in ipairs({ L.spellFire, L.spellNature, L.spellFrost, L.spellShadow, L.spellArcane }) do assert(configs[R].getTooltipText():find(school .. ":", 1, true)) end
+	assert(not Text(R):find("Holy", 1, true))
+	local function Menu()
+		local rows = {}
+		configs[R].prepareMenu({
+			UIDropDownMenu_AddButton = function(row) rows[#rows + 1] = row end,
+			UIDropDownMenu_AddSeparator = Noop,
+			UIDropDownMenu_AddSpace = Noop,
+		}, nil, R)
+		return rows
+	end
+	local rows = Menu()
+	assert(rows[1].text == L.spellSchool)
+	local iconOption, balanceOption
+	for _, row in ipairs(rows) do
+		if row.text == "TITAN_PANEL_MENU_SHOW_ICON" then iconOption = row end
+		if row.text == L.showbb then balanceOption = row end
+		assert(row.text ~= "TITAN_PANEL_MENU_SHOW_LABEL_TEXT")
+	end
+	assert(iconOption and balanceOption and not balanceOption.checked)
+	schoolChanges = { [2] = 10, [5] = -3 }
+	Refresh(R)
+	local resistanceTooltip = configs[R].getTooltipText()
+	assert(resistanceTooltip:find(L.spellFire .. ":\t|cFF69FF6910|r", 1, true))
+	assert(resistanceTooltip:find(L.spellShadow .. ":\t|cFFFF2e2e-3|r", 1, true))
+	assert(resistanceTooltip:find(L.spellNature .. ":\t|cFFFFFFFF0|r", 1, true))
+	assert(not vars[R].ShowBarBalance and not Text(R):find("[", 1, true))
+	vars[R].ShowBarBalance = true
+	local resistanceBar = select(2, configs[R].getButtonText())
+	assert(resistanceBar:find("|cFFFFFFFF37|r |cFF69FF69[10]|r", 1, true))
+	assert(resistanceBar:find("|cFFFFFFFF27|r |cFFFF2e2e[-3]|r", 1, true))
+	assert(not Text(R):find("[0]", 1, true))
+	local check, uncheck
+	_G.TestResistanceCheck = { SetShown = function(_, shown) check = shown end }
+	_G.TestResistanceUnCheck = { SetShown = function(_, shown) uncheck = shown end }
+	local button = { GetName = function() return "TestResistance" end, LockHighlight = Noop, UnlockHighlight = Noop }
+	for index = 3, 6 do
+		assert(rows[index].checked and rows[index].isNotRadio and rows[index].keepShownOnClick)
+		rows[index].func(button)
+		assert(not button.checked and not check and uncheck)
+	end
+	rows[2].func(button)
+	assert(button.checked and check and not uncheck)
+	rows = Menu()
+	assert(rows[2].checked and not rows[3].checked and not rows[5].checked)
+	local _, visibleIcons = Text(R):gsub("|TInterface", "")
+	assert(visibleIcons == 1 and Text(R):find("37 [10]", 1, true) and not Text(R):find("[-3]", 1, true))
+	assert(configs[R].getTooltipText() == resistanceTooltip)
+	rows[5].func(button)
+	assert(button.checked and Text(R):find("27 [-3]", 1, true))
+	vars[R].ResistanceSchools = nil -- Existing profiles with no selection still show all five.
+	local _, restoredIcons = Text(R):gsub("|TInterface", "")
+	assert(restoredIcons == 5)
+	unreadableSchool = 2
+	Refresh(R)
+	assert(Text(R):find("—", 1, true) and not Text(R):find("[10]", 1, true))
+	assert(Text(R):find("27 [-3]", 1, true))
+	unreadableSchool, schoolChanges[2] = nil, 6
+	configs[R].eventsTable.PLAYER_ENTERING_WORLD()
+	assert(Text(R):find("33 [6]", 1, true))
+	schoolChanges, vars[R].ShowBarBalance = {}, false
+	Refresh(R)
 	assert(Text(D):find("295/300 (+5)", 1, true))
 	level, defense, bonus = 35, 175, 20; Refresh(D)
 	assert(Text(D) == "175/175 (+20)")

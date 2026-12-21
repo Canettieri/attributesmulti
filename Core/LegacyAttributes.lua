@@ -25,11 +25,13 @@ function A.SkillModifier(modifier)
 	return " |cFFFFFFFF(" .. sign .. color .. A.Format(modifier) .. "|r|cFFFFFFFF)|r"
 end
 
-function A.Balance(value, start)
+function A.Balance(value, start, showBrackets)
 	if value == nil or start == nil then return "—" end
 	local delta = value - start
 	local color = delta > 0 and "|cFF69FF69" or delta < 0 and "|cFFFF2e2e" or "|cFFFFFFFF"
-	return color .. A.Format(delta) .. "|r"
+	local text = A.Format(delta)
+	if showBrackets then text = "[" .. text .. "]" end
+	return color .. text .. "|r"
 end
 
 function A.Hint()

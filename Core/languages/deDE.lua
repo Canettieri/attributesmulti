@@ -7,6 +7,13 @@
 
 local _, L = ...;
 if GetLocale() == "deDE" then
+L.spellSchool = "Magieschulen in der Leiste"
+L.spellHoly = "Heilig"
+L.spellFire = "Feuer"
+L.spellNature = "Natur"
+L.spellFrost = "Frost"
+L.spellShadow = "Schatten"
+L.spellArcane = "Arkan"
 L.manaRegenCasting = "Während des Zauberwirkens"
 L.manaRegenUnit = "M/s"
 L.resistances = "Magiewiderstände"

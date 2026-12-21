@@ -7,6 +7,13 @@
 
 local _, L = ...;
 if GetLocale() == "esES" then
+L.spellSchool = "Escuelas en la barra"
+L.spellHoly = "Sagrado"
+L.spellFire = "Fuego"
+L.spellNature = "Naturaleza"
+L.spellFrost = "Escarcha"
+L.spellShadow = "Sombras"
+L.spellArcane = "Arcano"
 L.manaRegenCasting = "Durante el lanzamiento"
 L.manaRegenUnit = "M/s"
 L.resistances = "Resistencias mágicas"

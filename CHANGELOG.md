@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [9.7.0] - 2026-12-21
+
+### Added
+
+- Spell Power can show several magic schools side by side. Choose the schools from the menu to display each icon and value on the bar. The tooltip lists all six schools, and session balances are tracked separately. The menu and tooltip are available in all six supported languages.
+- Added **Show Icon** to the Spell Power menu to hide the main plugin icon while keeping the icons beside the school values.
+- Added a separate session balance for each magic resistance. All five balances appear in the tooltip, and **Display Session Balance in Bar** shows changes beside their resistance values.
+- Added **Schools on Bar** to Magic Resistances so players can choose which resistance icons and values appear on the bar. The tooltip continues to show all five resistances and their session balances.
+
+### Fixed
+
+- Spell Power can now display school-specific bonuses instead of always reading Holy damage. Unavailable or restricted readings display a dash without retaining stale values.
+- Colored the full session balance in the Spell Power and Magic Resistances bars, including the brackets.
+
+### Removed
+
+- Removed Magic Resistances from Mists of Pandaria Classic, where the character sheet no longer tracks magic resistance. Spell Power still shows bonuses by school.
+
 ## [9.6.0] - 2026-12-08
 
 ### Added

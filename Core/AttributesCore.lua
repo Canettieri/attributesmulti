@@ -157,7 +157,41 @@ function L.AddBarPositionMenu(eddm, id)
 	eddm.UIDropDownMenu_AddSeparator()
 end
 
-function L.PrepareAttributesMenu(eddm, self, id)
+function L.IsSchoolSelected(selection, flag)
+	return selection % (flag * 2) >= flag
+end
+
+function L.AddSchoolMenuToggle(eddm, id, variable, getSelection, flag, text)
+	eddm.UIDropDownMenu_AddButton({
+		text = text,
+		checked = L.IsSchoolSelected(getSelection(), flag),
+		isNotRadio = true,
+		keepShownOnClick = true,
+		func = function(button)
+			local selection = getSelection()
+			local checked = L.IsSchoolSelected(selection, flag)
+			local nextSelection = checked and (selection - flag) or (selection + flag)
+			-- Keep one school visible even if the last checked box is clicked.
+			if nextSelection ~= 0 then
+				TitanSetVar(id, variable, nextSelection)
+				checked = not checked
+				TitanPanelButton_UpdateButton(id)
+			end
+
+			local name = button:GetName()
+			button.checked = checked
+			_G[name .. "Check"]:SetShown(checked)
+			_G[name .. "UnCheck"]:SetShown(not checked)
+			if checked then
+				button:LockHighlight()
+			else
+				button:UnlockHighlight()
+			end
+		end,
+	})
+end
+
+function L.PrepareAttributesMenu(eddm, self, id, showIconOption)
 	eddm.UIDropDownMenu_AddButton(L.CreateMenuTitle(TitanPlugins[id].menuText))
 	eddm.UIDropDownMenu_AddButton(L.CreateMenuTitle(L["buttonText"]))
 
@@ -176,6 +210,16 @@ function L.PrepareAttributesMenu(eddm, self, id)
 	info.checked = TitanGetVar(id, "DisplayOnRightSide");
 	info.keepShownOnClick = true
 	eddm.UIDropDownMenu_AddButton(info);
+
+	-- Elib passes a numeric menu level to callers that use this menu directly.
+	if showIconOption == true then
+		eddm.UIDropDownMenu_AddButton({
+			text = ACE["TITAN_PANEL_MENU_SHOW_ICON"],
+			func = function() TitanPanelRightClickMenu_ToggleVar({ id, "ShowIcon" }) end,
+			checked = TitanGetVar(id, "ShowIcon"),
+			keepShownOnClick = true,
+		})
+	end
 
 	if not TitanPlugins[id].hideLabelOption then
 		local info = {}

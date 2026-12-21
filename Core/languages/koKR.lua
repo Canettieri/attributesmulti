@@ -7,6 +7,13 @@
 
 local _, L = ...;
 if GetLocale() == "koKR" then
+L.spellSchool = "바에 표시할 마법 계열"
+L.spellHoly = "신성"
+L.spellFire = "화염"
+L.spellNature = "자연"
+L.spellFrost = "냉기"
+L.spellShadow = "암흑"
+L.spellArcane = "비전"
 L.manaRegenCasting = "시전 중"
 L.manaRegenUnit = "마나/초"
 L.resistances = "마법 저항"
